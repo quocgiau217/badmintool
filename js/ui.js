@@ -149,13 +149,17 @@ function settingsHtml() {
       <button onclick="setCourts(${S.settings.courts - 1})" ${S.settings.courts <= 1 ? 'disabled' : ''} aria-label="Bớt sân">−</button>
       <div><b>${S.settings.courts}</b><span>sân</span></div>
       <button onclick="setCourts(${S.settings.courts + 1})" ${S.settings.courts >= MAX_COURTS ? 'disabled' : ''} aria-label="Thêm sân">+</button></div></div>
-    <div class="field"><label>Tên sân <span class="hint-i">— vd: Sân 3, Sân 7 theo nhà thi đấu</span></label><div class="cnames">
-      ${Array.from({ length: S.settings.courts }, (_, i) => `<input type="text" maxlength="20" placeholder="Sân ${i + 1}"
-        value="${esc(((S.settings.courtNames || [])[i] || '').trim())}" onchange="setCourtName(${i},this.value)" aria-label="Tên sân ${i + 1}">`).join('')}</div></div>
     <div class="field"><label>Cách luân phiên</label><div class="mode">
       <button class="${S.settings.flow !== 'queue' ? 'on' : ''}" onclick="setFlow('rounds')"><b><i class="i i-refresh"></i> Theo vòng</b><span>Các sân đổi người cùng lúc</span></button>
       <button class="${S.settings.flow === 'queue' ? 'on' : ''}" onclick="setFlow('queue')"><b><i class="i i-forward"></i> Xếp hàng</b><span>Sân nào xong, người chờ vào ngay</span></button>
     </div></div>
+    ${act >= K ? `<div class="info"><i class="i i-info"></i> <div>Mỗi vòng <b>${playing}</b> người vào ${used} sân${rest ? `, <b>${rest}</b> người nghỉ luân phiên` : ', không ai phải nghỉ'}.
+      ${S.settings.courts > maxC ? `<br>Có ${S.settings.courts} sân nhưng chỉ đủ người cho ${maxC} sân.` : ''}</div></div>` : ''}
+    <details class="adv" ${advOpen ? 'open' : ''} ontoggle="advOpen=this.open"><summary><span><b>Nâng cao</b><span class="small muted">${advSummary()}</span></span><span class="chev">${ICON.chev}</span></summary>
+    <div class="adv-body">
+    <div class="field"><label>Tên sân <span class="hint-i">— vd: Sân 3, Sân 7 theo nhà thi đấu</span></label><div class="cnames">
+      ${Array.from({ length: S.settings.courts }, (_, i) => `<input type="text" maxlength="20" placeholder="Sân ${i + 1}"
+        value="${esc(((S.settings.courtNames || [])[i] || '').trim())}" onchange="setCourtName(${i},this.value)" aria-label="Tên sân ${i + 1}">`).join('')}</div></div>
     <div class="field"><label>Cách xếp</label><div class="mode">
       <button class="${S.settings.mode === 'balanced' ? 'on' : ''}" onclick="setMode('balanced')"><b><i class="i i-scale"></i> Cân trình</b><span>2 đội ngang sức</span></button>
       <button class="${S.settings.mode === 'random' ? 'on' : ''}" onclick="setMode('random')"><b><i class="i i-dice"></i> Ngẫu nhiên</b><span>Bỏ qua trình độ</span></button>
@@ -164,6 +168,25 @@ function settingsHtml() {
       <i class="i i-trend"></i> Trình độ tự cập nhật theo kết quả thắng/thua</label>
     <div class="field" ${S.settings.flow === 'queue' ? 'hidden' : ''}><label>Xem trước lịch</label><div class="seg">${[0, 2, 3, 5, 8].map(n =>
       `<button class="${S.settings.preview === n ? 'on' : ''}" onclick="setPreview(${n})">${n ? n + ' vòng' : 'Tắt'}</button>`).join('')}</div></div>
-    ${act >= K ? `<div class="info"><i class="i i-info"></i> <div>Mỗi vòng <b>${playing}</b> người vào ${used} sân${rest ? `, <b>${rest}</b> người nghỉ luân phiên` : ', không ai phải nghỉ'}.
-      ${S.settings.courts > maxC ? `<br>Có ${S.settings.courts} sân nhưng chỉ đủ người cho ${maxC} sân.` : ''}</div></div>` : ''}`;
+    </div></details>`;
+}
+// Phần "Nâng cao" của cài đặt: đóng sẵn, dòng phụ cho biết đang chọn gì
+let advOpen = false;
+function advSummary() {
+  const st = S.settings, named = (st.courtNames || []).some(x => x && x.trim());
+  return [st.mode === 'random' ? 'Ngẫu nhiên' : 'Cân trình', st.autoLevel ? 'trình tự cập nhật' : '',
+    st.flow === 'queue' ? '' : st.preview ? `xem trước ${st.preview} vòng` : 'không xem trước', named ? 'đã đặt tên sân' : ''].filter(Boolean).join(' · ');
+}
+
+/* Gợi ý: hiện đến khi người dùng bấm × (nhớ trên máy này, không đồng bộ lên phòng) */
+let SEEN_TIPS = {}; try { SEEN_TIPS = JSON.parse(localStorage.getItem('xepsan-tips') || '{}') || {}; } catch (e) {}
+function tipHtml(key, body, icon = 'i-info', style = '') {
+  if (SEEN_TIPS[key]) return '';
+  return `<div class="tip"${style ? ` style="${style}"` : ''}><i class="i ${icon}"></i> <span>${body}</span>
+    <button class="tip-x" onclick="dismissTip('${key}')" aria-label="Ẩn gợi ý này"><i class="i i-x"></i></button></div>`;
+}
+function dismissTip(key) {
+  haptic(); SEEN_TIPS[key] = 1;
+  try { localStorage.setItem('xepsan-tips', JSON.stringify(SEEN_TIPS)); } catch (e) {}
+  render();
 }

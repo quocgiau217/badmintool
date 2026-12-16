@@ -103,7 +103,7 @@ function viewPlayers() {
                    : `<button class="link" onclick="haptic();setAllActive(false)">Bỏ chọn hết</button>`}</div>
     ${on.length ? `<div class="plist">${on.map(row).join('')}</div>` : `<div class="card small muted" style="text-align:center">Bật công tắc để đánh dấu ai có mặt hôm nay</div>`}
     ${off.length ? `<div class="sec-title"><h2>Vắng · ${off.length}</h2></div><div class="plist">${off.map(row).join('')}</div>` : ''}
-    <div class="tip" ${ed ? '' : 'hidden'}><i class="i i-info"></i> <span>Chạm vào tên để sửa tên / trình độ. Trình độ 1 (mới chơi) → 5 (giỏi) giúp chia đội cân sức.</span></div>`;
+    ${ed ? tipHtml('players', 'Chạm vào tên để sửa tên / trình độ. Trình độ 1 (mới chơi) → 5 (giỏi) giúp chia đội cân sức.') : ''}`;
 }
 
 function chip(id, ref, team) {
@@ -161,16 +161,18 @@ function viewPlayInner() {
     ${courts}
     ${canEdit() && r.resting.length >= perCourt() && r.courts.length < MAX_COURTS ? `<button class="add-court" onclick="addCourt()"><i class="i i-plus"></i> Có thêm sân trống? Mở thêm 1 sân<span>Lấy ${perCourt()} người ${q ? 'đầu hàng chờ' : 'đang nghỉ'} vào đánh ngay</span></button>` : ''}
     ${rest}
-    <div class="tip"><i class="i i-info"></i> <span>${canEdit() ? (q ? 'Sân nào đánh xong thì bấm "Xong" ở sân đó. Chạm 2 người để đổi chỗ (kể cả trong hàng chờ).' : 'Chạm 2 người bất kỳ để đổi chỗ (kể cả người đang nghỉ). Bấm <i class="i i-trophy"></i> để ghi đội thắng. Tuỳ chọn.')
-      : 'Chạm vào tên để tô sáng người đó và xem lịch đánh / nghỉ. Trang tự cập nhật khi người quản lý thay đổi.'}</span></div>
+    ${canEdit() ? (q ? tipHtml('play-q', 'Sân nào đánh xong thì bấm "Xong" ở sân đó. Chạm 2 người để đổi chỗ (kể cả trong hàng chờ).')
+        : tipHtml('play', 'Chạm 2 người bất kỳ để đổi chỗ (kể cả người đang nghỉ). Bấm <i class="i i-trophy"></i> để ghi đội thắng. Tuỳ chọn.'))
+      : tipHtml('play-view', 'Chạm vào tên để tô sáng người đó và xem lịch đánh / nghỉ. Trang tự cập nhật khi người quản lý thay đổi.')}
     ${upcomingHtml(r)}`;
 }
 
+let planAll = false; // lịch dự kiến: mặc định chỉ hiện 1 vòng
 function upcomingHtml(r) {
   const plan = S.session.plan || [];
   if (!plan.length) return '';
   const nmBtn = id => `<button class="nb ${focusId === id ? 'hl' : ''}" onclick="focusP('${id}')">${esc(P(id).name)}</button>`;
-  let focus = `<div class="tip" style="margin-top:0"><i class="i i-info"></i> <span>Chạm vào tên bất kỳ để xem lịch đánh / nghỉ của người đó.</span></div>`;
+  let focus = tipHtml('plan-focus', 'Chạm vào tên bất kỳ để xem lịch đánh / nghỉ của người đó.', 'i-info', 'margin-top:0');
   if (focusId) {
     const all = [r, ...plan];
     const plays = all.filter(rd => rd.courts.some(c => [...c.a, ...c.b].includes(focusId))).map(rd => rd.no);
@@ -179,16 +181,19 @@ function upcomingHtml(r) {
       <div class="small">${spIco(SP().key)} Đánh: ${plays.length ? "vòng " + plays.join(", ") : "—"}${rests.length ? ` · <i class="i i-coffee"></i> Nghỉ: vòng ${rests.join(", ")}` : ""}</div></div>
       <button class="x" onclick="focusP('${focusId}')" aria-label="Bỏ chọn"><i class="i i-x"></i></button></div>`;
   }
-  const cards = plan.map(rd => `
+  const shown = planAll ? plan : plan.slice(0, 1), more = plan.length - shown.length;
+  const cards = shown.map(rd => `
     <div class="next-card">
       <div class="nh"><b>Vòng ${rd.no}</b><span class="tag">Dự kiến</span></div>
       ${rd.courts.map((c, i) => `<div class="nrow"><span class="sn">${esc(cShort(c, i))}</span>
         <div class="pair">${c.a.map(nmBtn).join('')}</div><span class="vsm">vs</span><div class="pair r">${c.b.map(nmBtn).join('')}</div></div>`).join('')}
       ${rd.resting.length ? `<div class="nrest"><i class="i i-coffee"></i> <div class="pair-wrap">${rd.resting.map(nmBtn).join('')}</div></div>` : ''}
     </div>`).join('');
-  return `<div class="sec-title" style="margin-top:22px"><h2>Các vòng tiếp theo</h2>${canEdit() ? `<button class="link" onclick="replan()"><i class="i i-refresh"></i> Xếp lại lịch</button>` : ''}</div>
-    ${focus}${cards}
-    <div class="tip" ${canEdit() ? '' : 'hidden'}><i class="i i-info"></i> <span>Lịch dự kiến giữ nguyên khi bấm "Vòng tiếp". Lịch tự tính lại nếu có người đến/về, đổi chỗ hoặc đổi cài đặt.</span></div>`;
+  const toggle = plan.length > 1 ? `<button class="btn ghost block plan-more" onclick="planAll=!planAll;render()" aria-expanded="${planAll}">
+      ${planAll ? 'Thu gọn' : `Xem thêm ${more} vòng dự kiến`} <span class="chev ${planAll ? 'up' : ''}">${ICON.chev}</span></button>` : '';
+  return `<div class="sec-title" style="margin-top:22px"><h2>${plan.length > 1 ? 'Các vòng tiếp theo' : 'Vòng tiếp theo'}</h2>${canEdit() ? `<button class="link" onclick="replan()"><i class="i i-refresh"></i> Xếp lại lịch</button>` : ''}</div>
+    ${focus}${cards}${toggle}
+    ${canEdit() ? tipHtml('plan', 'Lịch dự kiến giữ nguyên khi bấm "Vòng tiếp". Lịch tự tính lại nếu có người đến/về, đổi chỗ hoặc đổi cài đặt.') : ''}`;
 }
 
 let statsRange = 'session';
@@ -219,7 +224,7 @@ function viewStatsLong() {
         ${anyW ? `<div class="bar-track"><div class="bar-fill" style="width:${rate}%"></div></div>` : ''}</div>
       <div class="nums"><div><b>${r.pl}</b>trận</div>${anyW ? `<div><b>${r.w}</b>thắng</div><div><b>${rate}%</b>tỉ lệ</div>` : ''}</div></div>`; }).join('')}</div>
     ${pairsHtml(bestPairs(ag.pairs, 3), '<i class="i i-users"></i> Cặp đồng đội ăn ý nhất')}
-    <div class="tip"><i class="i i-info"></i> <span>Tính cả buổi đang chơi. Cặp ăn ý: đánh cùng nhau từ 3 trận có kết quả trở lên.</span></div>`;
+    ${tipHtml('stats-long', 'Tính cả buổi đang chơi. Cặp ăn ý: đánh cùng nhau từ 3 trận có kết quả trở lên.')}`;
 }
 function viewStats() {
   if (statsRange !== 'session') return viewStatsLong();
@@ -260,6 +265,6 @@ function viewStats() {
     ${rows && (doneR.length || tc.length) ? `<div class="plist">${rows}</div>` : `<div class="card small muted" style="text-align:center">Bấm "Xong" sau mỗi vòng để tính thống kê</div>`}
     ${pairsHtml(bestPairs(sessionPairs(), 2), '<i class="i i-users"></i> Cặp ăn ý buổi này')}
     <div class="sec-title"><h2>Lịch sử</h2></div>
-    <div class="tip" style="margin:0 4px 10px" ${canEdit() ? '' : 'hidden'}><i class="i i-pencil"></i> <span>Chạm vào một trận để ghi hoặc sửa kết quả, kể cả các vòng đã xong.</span></div>${hist}
+    ${canEdit() ? tipHtml('history', 'Chạm vào một trận để ghi hoặc sửa kết quả, kể cả các vòng đã xong.', 'i-pencil', 'margin:0 4px 10px') : ''}${hist}
     ${canEdit() ? `<button class="btn danger block" style="margin-top:8px" onclick="newSession()"><i class="i i-refresh"></i> Bắt đầu buổi mới</button>` : ''}`;
 }

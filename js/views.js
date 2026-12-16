@@ -16,13 +16,13 @@ function render() {
   const act = activePlayers().length;
   const rounds = S.session.rounds, r = curRound();
   renderHero();
-  const tabs = [['players', 'Người chơi', ICON.users], ['play', 'Xếp sân', ICON.court], ['stats', 'Thống kê', ICON.chart], ['money', 'Tiền', ICON.money]];
+  const tabs = [['players', 'Người chơi', ICON.users], ['play', 'Xếp sân', ICON.court], ['stats', 'Thống kê', ICON.chart]];
   document.getElementById('nav').innerHTML = tabs.map(([k, l, ic]) =>
     `<button class="${S.tab === k ? 'on' : ''}" onclick="goTab('${k}')">${ic}${l}${k === 'play' && r && S.tab !== 'play' ? `<span class="badge">${r.no}</span>` : ''}${k === 'players' && room && room.admin && pendingReqs().length ? `<span class="badge" aria-label="${pendingReqs().length} người xin vào">${pendingReqs().length}</span>` : ''}</button>`).join('');
   ensurePlan(); syncQueue();
   if (focusId && !S.players.some(p => p.id === focusId)) focusId = null;
   const app = document.getElementById('app');
-  app.innerHTML = S.tab === 'players' ? viewPlayers() : S.tab === 'play' ? viewPlay() : S.tab === 'money' ? viewMoney() : viewStats();
+  app.innerHTML = S.tab === 'players' ? viewPlayers() : S.tab === 'play' ? viewPlay() : viewStats();
   const bar = document.getElementById('bar');
   bar.innerHTML = canEdit() ? barHtml() : '';
   document.body.classList.toggle('has-bar', !!bar.innerHTML.trim());

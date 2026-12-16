@@ -5,7 +5,7 @@
 ['addPlayers', 'quickAdd', 'togglePlayer', 'setLevel', 'removePlayer', 'editPlayer', 'renamePlayer', 'generateRound', 'finishRound',
  'newSession', 'setWinner', 'tapSlot', 'editMatch', 'replan', 'openSettings', 'setCourts', 'setMode', 'setPreview', 'setAllActive',
  'setCourtName', 'openCourt', 'removeCourt', 'addCourt',
- 'finishCourt', 'setFlow', 'setFormat', 'approveReq', 'rejectReq', 'openTourCreate', 'openRename', 'openChangePw', 'openChangeCode', 'openHelpers', 'tourShuffle', 'tourSwap', 'startTour', 'endTour', 'editTourMatch', 'openTourPlan', 'tourSet', 'tourSetStart', 'saveCost', 'removeCost', 'setMoneyMode', 'togglePaid', 'toggleExclude', 'openCost', 'openBank', 'saveBank'].forEach(n => {
+ 'finishCourt', 'setFlow', 'setFormat', 'approveReq', 'rejectReq', 'openTourCreate', 'openRename', 'openChangePw', 'openChangeCode', 'openHelpers', 'tourShuffle', 'tourSwap', 'startTour', 'endTour', 'editTourMatch', 'openTourPlan', 'tourSet', 'tourSetStart'].forEach(n => {
   const f = window[n]; if (typeof f !== 'function') return;
   window[n] = function () {
     if (!canEdit()) { lockedToast(); return; }

@@ -72,17 +72,6 @@ test('cả hai cùng đổi vòng: giữ vòng của máy chủ, vẫn mang kế
   assert.ok(conflicts >= 1);
 });
 
-test('tiền: khoản chi và người đã trả gộp từ hai bên', () => {
-  const app = loadApp(); const b = base(app);
-  b.session.money = { items: [{ id: 'm1', label: 'Tiền sân', amount: 200000 }], mode: 'equal', paid: {}, exclude: {} };
-  const l = clone(b), r = clone(b);
-  l.session.money.items.push({ id: 'm2', label: 'Tiền cầu', amount: 60000 }); l.session.money.paid.p0 = true;
-  r.session.money.paid.p1 = true;
-  const { state: m } = app.mergeStates(b, l, r);
-  assert.strictEqual(m.session.money.items.length, 2);
-  assert.deepStrictEqual(Object.keys(m.session.money.paid).sort(), ['p0', 'p1']);
-});
-
 test('không ai đổi gì: kết quả giống hệt', () => {
   const app = loadApp(); const b = base(app);
   const { state: m, conflicts } = app.mergeStates(b, clone(b), clone(b));

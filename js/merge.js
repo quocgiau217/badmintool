@@ -1,7 +1,7 @@
 /* ================== GỘP THAY ĐỔI (3 chiều) ==================
  * base: bản đã đồng bộ lần cuối · local: bản trên máy (có sửa khi mất mạng / đang ghi) · remote: bản mới trên máy chủ.
  * Phần chỉ một bên sửa thì lấy bên đó; hai bên cùng sửa một chỗ thì giữ bản máy chủ và đếm là 1 chỗ trùng.
- * Gộp chi tiết: người chơi (theo người, theo trường), kết quả trận (theo sân), tiền, bù trận, kết quả giải. */
+ * Gộp chi tiết: người chơi (theo người, theo trường), kết quả trận (theo sân), bù trận, kết quả giải. */
 const J = x => JSON.stringify(x === undefined ? null : x);
 const same = (a, b) => J(a) === J(b);
 function mergeStates(base, local, remote) {
@@ -61,24 +61,6 @@ function mergeStates(base, local, remote) {
     return { rounds: out, fromLocal: !mainIsRemote };
   }
 
-  /* ---------- tiền ---------- */
-  function mergeMoney(B, L, R) {
-    if (!L && !R) return undefined;
-    B = B || { items: [], paid: {}, exclude: {} }; L = L || B; R = R || B;
-    const mb = byId(B.items), ml = byId(L.items), mr = byId(R.items), items = [];
-    for (const id of new Set([...mr.keys(), ...ml.keys()])) {
-      const b = mb.get(id), l = ml.get(id), r = mr.get(id);
-      if (!b) { items.push(r || l); continue; }
-      if (!l || !r) { const kept = l || r; if (!same(kept, b)) { conflicts++; items.push(kept); } continue; } // xoá ở một bên
-      items.push(pick(b, l, r));
-    }
-    const flags = k => { const o = {};
-      for (const id of new Set([...Object.keys(L[k] || {}), ...Object.keys(R[k] || {}), ...Object.keys(B[k] || {})])) {
-        if (pick((B[k] || {})[id] || false, (L[k] || {})[id] || false, (R[k] || {})[id] || false)) o[id] = true; }
-      return o; };
-    return { items, mode: pick(B.mode, L.mode, R.mode) || 'equal', paid: flags('paid'), exclude: flags('exclude') };
-  }
-
   /* ---------- giải đấu ---------- */
   function mergeTour(B, L, R) {
     if (same(L, B)) return R; if (same(R, B)) return L;
@@ -104,7 +86,6 @@ function mergeStates(base, local, remote) {
   const session = { rounds: rr.rounds, credit };
   if (planSide.plan) { session.plan = planSide.plan; session.planSig = planSide.planSig; }
   const started = pick(bs.started, ls.started, rs.started); if (started != null) session.started = started;
-  const money = mergeMoney(bs.money, ls.money, rs.money); if (money) session.money = money;
   const t = mergeTour(bs.tour, ls.tour, rs.tour); if (t) session.tour = t;
   const seen = new Set(), archive = [...(r.archive || []), ...(l.archive || [])].filter(a => { const k = a.d + ':' + a.games; return !seen.has(k) && seen.add(k); })
     .sort((x, y) => y.d - x.d).slice(0, 100);

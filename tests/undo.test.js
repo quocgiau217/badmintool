@@ -16,11 +16,10 @@ test('hoàn tác "Xong vòng": trả về đúng vòng đang đánh trước đ�
   assert.ok(!app.undoLast(), 'chỉ hoàn tác 1 lần');
 });
 
-test('hoàn tác "Bắt đầu buổi mới": lấy lại cả lịch sử, tiền và bỏ bản tổng kết vừa lưu', () => {
+test('hoàn tác "Bắt đầu buổi mới": lấy lại cả lịch sử và bỏ bản tổng kết vừa lưu', () => {
   const app = loadApp();
   setup(app, N(8), { courts: 2 });
   app.generateRound(); app.finishRound(); app.curRound().courts[0].winner = 'a'; app.curRound().done = true;
-  app.saveCost('', 'Tiền sân', '200k');
   const before = snap(app);
   app.newSession(); // harness: confirmSheet chạy luôn lệnh xác nhận
   assert.strictEqual(app.S.session.rounds.length, 0);
@@ -28,7 +27,6 @@ test('hoàn tác "Bắt đầu buổi mới": lấy lại cả lịch sử, ti�
   app.undoLast();
   assert.strictEqual(snap(app), before);
   assert.strictEqual(app.S.archive.length, 0);
-  assert.strictEqual(app.S.session.money.items.length, 1);
 });
 
 test('thao tác lồng nhau chỉ tạo 1 điểm hoàn tác; không đổi gì thì không có hoàn tác', () => {

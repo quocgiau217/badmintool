@@ -13,7 +13,7 @@ const ctxKey = () => room ? 'badminton_room_' + room.id : KEY; // mỗi phòng 1
 function loadState() {
   let raw = {}; try { raw = JSON.parse(localStorage.getItem(ctxKey()) || '{}') || {}; } catch (e) {}
   const st = Object.assign(defaultState(), sanitizeState(raw));
-  if (['players', 'play', 'stats', 'money'].includes(raw.tab)) st.tab = raw.tab;
+  if (['players', 'play', 'stats'].includes(raw.tab)) st.tab = raw.tab;
   return st;
 }
 
@@ -60,8 +60,6 @@ function sanitizeState(raw) {
     preview: oneOf(set.preview, [0, 2, 3, 5, 8], 3), format: oneOf(set.format, ['doubles', 'singles'], 'doubles'), autoLevel: !!set.autoLevel, flow: oneOf(set.flow, ['rounds', 'queue'], 'rounds'), sport: oneOf(set.sport, ['badminton', 'pickleball'], 'badminton'),
     courtNames: arr(set.courtNames).slice(0, 10).map(x => str(x, 20)),
   };
-  const bank = obj(set.bank);
-  if (/^\d{6}$/.test(bank.bin) && /^[0-9A-Za-z]{1,30}$/.test(bank.acc)) settings.bank = { bin: bank.bin, acc: bank.acc, name: str(bank.name, 50) };
   const session = {
     rounds: arr(ses.rounds).slice(0, 2000).map(cleanRound),
     credit: idMap(ses.credit, v => int(v, 0, 999, 0)),
@@ -82,14 +80,6 @@ function sanitizeState(raw) {
     });
     if (teams.length >= 2) session.tour = { fmt: oneOf(t.fmt, ['rr', 'ko'], 'rr'), teams, res, created: num(t.created),
       third: !!t.third, start: num(t.start, Date.now()), dur: int(t.dur, 5, 90, 15), courts: int(t.courts, 1, 10, 1) };
-  }
-  if (ses.money) {
-    const m = obj(ses.money);
-    session.money = {
-      items: arr(m.items).filter(x => isId(obj(x).id)).slice(0, 30).map(x => ({ id: x.id, label: str(x.label, 40) || 'Khoản chi', amount: int(x.amount, 0, 1e9, 0) })),
-      mode: oneOf(m.mode, ['equal', 'matches'], 'equal'),
-      paid: idMap(m.paid, v => (v ? true : undefined)), exclude: idMap(m.exclude, v => (v ? true : undefined)),
-    };
   }
   const archive = arr(raw.archive).slice(0, 100).map(a => {
     a = obj(a);

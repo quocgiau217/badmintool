@@ -11,18 +11,14 @@ Web app chạy trên điện thoại để xếp cặp đánh đôi **cầu lôn
 - **2 cách luân phiên**: **Theo vòng** (các sân đổi người cùng lúc, có lịch dự kiến 2–8 vòng) hoặc **Xếp hàng** (sân nào xong thì 4 người đầu hàng vào ngay, người vừa đánh xuống cuối hàng).
 - **Sân linh hoạt**: 1–10 sân, đặt tên theo nhà thi đấu, mở thêm / bỏ sân ngay giữa vòng; **đồng hồ** đếm thời gian từng sân.
 - **Đổi chỗ thủ công**, **ghi tỉ số**, sửa kết quả cả các vòng đã xong.
-- **Giải đấu nhỏ**: vòng tròn (bảng xếp hạng) hoặc loại trực tiếp (nhánh đấu, hạt giống, miễn đấu, **tranh hạng 3**, bục trao giải); tự chia đội cân trình; **lịch theo giờ và sân** (giờ bắt đầu, phút/trận, số sân — không đội nào đánh 2 trận cùng lúc).
+- **Giải đấu nhỏ** (bật trong Cài đặt → Nâng cao): vòng tròn (bảng xếp hạng) hoặc loại trực tiếp (nhánh đấu, hạt giống, miễn đấu, **tranh hạng 3**, bục trao giải); tự chia đội cân trình; **lịch theo giờ và sân** (giờ bắt đầu, phút/trận, số sân — không đội nào đánh 2 trận cùng lúc).
 - **Hoàn tác**: bấm nhầm *Xong vòng*, *Xong sân*, *Xếp lại*, *Bắt đầu buổi mới*… có 10 giây để bấm **Hoàn tác**.
 - **Gửi nhóm**: dạng **ảnh** (vòng hiện tại + lịch dự kiến, hoặc sân & hàng chờ) hoặc dạng chữ cho Zalo, Messenger.
 
 **Người chơi & thống kê**
-- Thêm nhanh nhiều tên (dán từ Zalo), tích người có mặt, trình độ 1–5.
+- Một ô thêm tên: gõ nhiều tên cách nhau dấu phẩy hoặc dán cả danh sách từ Zalo, tích người có mặt, trình độ 1–5.
 - **Trình độ tự cập nhật** (tuỳ chọn, kiểu Elo): thắng tăng, thua giảm, thắng đậm tăng nhiều hơn; cân đội theo điểm này.
-- **Thống kê** Buổi này / Tháng này / Tất cả (mỗi buổi được lưu tổng kết khi bắt đầu buổi mới), bảng xếp hạng, **cặp đồng đội ăn ý nhất**.
-
-**Tiền**
-- Tab **Tiền**: nhập khoản chi (gõ 200k, 1.2tr…), chia đều hoặc theo số trận, làm tròn 1.000đ, miễn tiền cho chủ sân / khách, đánh dấu ai đã trả.
-- Nhập tài khoản ngân hàng → mỗi người chạm tên là có **mã QR VietQR** đúng số tiền của mình. Gửi bảng tiền vào nhóm.
+- **Thống kê** Buổi này / Tất cả (mỗi buổi được lưu tổng kết khi bắt đầu buổi mới), bảng xếp hạng, **cặp đồng đội ăn ý nhất**.
 
 **Phòng online** (tuỳ chọn, Firebase miễn phí)
 - **Sảnh phòng**: mở web là thấy danh sách phòng (lọc theo môn, tìm theo tên), tạo phòng / nhập mã; phòng đã vào nằm ở *Phòng của bạn*.
@@ -31,14 +27,14 @@ Web app chạy trên điện thoại để xếp cặp đánh đôi **cầu lôn
 - **Tự điểm danh**: người chơi chọn "Tôi là…", bấm *Tôi có mặt / Tôi về*; được **báo khi tới lượt** vào sân (rung + thông báo).
 - **Quản lý chính / phụ**: cấp **mã phụ** cho người giúp xếp sân (không đổi được cài đặt phòng), thu hồi bất cứ lúc nào.
 - Quản lý chính: **đổi tên phòng, đổi mật khẩu xem, đổi mã quản lý** (thu hồi mọi máy khác), **xoá phòng**.
-- **Gộp thay đổi**: 2 người quản lý sửa cùng lúc, hoặc sửa lúc mất mạng, đều được gộp (người chơi, kết quả, tiền, kết quả giải); chỉ khi cả hai sửa cùng một chỗ mới giữ bản trên phòng và báo số chỗ trùng.
+- **Gộp thay đổi**: 2 người quản lý sửa cùng lúc, hoặc sửa lúc mất mạng, đều được gộp (người chơi, kết quả, kết quả giải); chỉ khi cả hai sửa cùng một chỗ mới giữ bản trên phòng và báo số chỗ trùng.
 - **Dùng được khi mất mạng** ở sân: app mở bằng bản đã lưu, phòng đã vào vẫn mở được; có mạng lại tự đồng bộ.
 
 ## Cách dùng
 1. Tab **Người chơi**: thêm tên, tích người có mặt, chọn trình độ.
 2. Tab **Xếp sân**: chọn số sân, bấm **Xếp vòng 1**. Không ưng thì bấm **Xếp lại**.
 3. Đánh xong bấm **Vòng tiếp** để sang vòng mới.
-4. Hết buổi: tab **Tiền** để thu tiền, rồi tab **Thống kê** → **Bắt đầu buổi mới** (tổng kết buổi được lưu lại).
+4. Hết buổi: tab **Thống kê** → **Bắt đầu buổi mới** (tổng kết buổi được lưu lại).
 
 ## Đưa lên mạng (miễn phí) với GitHub Pages
 Repo → **Settings → Pages** → Source: *Deploy from a branch* → chọn branch, thư mục `/ (root)` → Save.
@@ -80,7 +76,6 @@ Web tĩnh, không cần build: `index.html` nạp `css/app.css`, `css/icons.css`
 | `js/rating.js` | Trình độ tự động (Elo), lưu tổng kết buổi, thống kê nhiều buổi |
 | `js/actions.js` | Thao tác: thêm người, xong vòng, ghi kết quả, đổi chỗ… |
 | `js/ui.js` | Tiện ích giao diện, môn chơi, cài đặt |
-| `js/money.js` | Chia tiền, mã QR VietQR |
 | `js/me.js` | "Tôi là ai", tự điểm danh, báo tới lượt |
 | `js/tour.js` | Giải đấu vòng tròn / loại trực tiếp |
 | `js/shareimg.js` | Vẽ lịch thành ảnh để gửi nhóm |

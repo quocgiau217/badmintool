@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const FILES = ['state.js', 'algo.js', 'rating.js', 'actions.js', 'money.js', 'me.js', 'tour.js', 'undo.js', 'merge.js'];
+const FILES = ['state.js', 'algo.js', 'rating.js', 'actions.js', 'me.js', 'tour.js', 'undo.js', 'merge.js'];
 
 function loadApp() {
   const store = new Map();
@@ -23,7 +23,6 @@ function loadApp() {
   get S() { return S; }, set S(v) { S = v; },
   defaultState, buildRound, bestArrangement, computeStats, generateRound, finishRound, giveCredit, addPlayers,
   togglePlayer, addCourt, removeCourt, activePlayers, curRound, ensurePlan, pairKey, P, uid, sanitize: sanitizeState,
-  parseMoney, moneyBill, saveCost, setMoneyMode, toggleExclude, togglePaid,
   mergeStates, undoable, undoLast, tourMatches, tourSchedule, koThird, finishCourt, syncQueue, makeTeams, rrRounds, rrTable, koRounds, tourCourts, seedOrder, ratingsNow, closeSession, aggregate, bestPairs, sessionPairs, lvOf, setLevel, newSession, setWinner,
 };`, ctx, { filename: 'app-bundle.js' });
   return ctx.app;

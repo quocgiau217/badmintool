@@ -209,7 +209,7 @@ Two sport hues on a cool off-white (or near-black) ground, with one warm gold fo
 
 A single column, max 640px, centred, 16px side gutters; sheets and the bottom bar follow the same width. Fixed layers from the bottom: the floating nav (56px buttons in a 24px-radius bar), above it the action bar (54px primary button, one per screen), above them the scrolling content padded so nothing hides behind them.
 
-Rhythm on a 4px base: 8–12px inside groups, 16–18px between cards, 18px above a section heading and 10px below it. The lobby uses a two-column grid of room cards (12px gap); everything else is a list or a stack of cards. Two-up grids (`grid2`, mode pickers, the money summary) are the only other columns. The layout holds from 320px up without horizontal scroll.
+Rhythm on a 4px base: 8–12px inside groups, 16–18px between cards, 18px above a section heading and 10px below it. The lobby uses a two-column grid of room cards (12px gap); everything else is a list or a stack of cards. Two-up grids (`grid2`, mode pickers) are the only other columns. The layout holds from 320px up without horizontal scroll.
 
 ## Elevation & Depth
 

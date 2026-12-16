@@ -261,5 +261,5 @@ function viewTour() {
       ${rs[0].some(m => m.bye) ? `<div class="tip"><i class="i i-info"></i> <span>Miễn đấu vòng 1: ${rs[0].filter(m => m.bye).map(m => esc(teamName(m.a || m.b))).join(', ')} (hạt giống cao).</span></div>` : ''}`;
   }
   return head + body + (canEdit() ? `<button class="btn danger block" style="margin-top:16px" onclick="endTour()"><i class="i i-trash"></i> Huỷ giải</button>` : '') +
-    `<div class="tip"><i class="i i-info"></i> <span>${canEdit() ? 'Chạm vào trận để ghi kết quả. ' : ''}Kết quả giải được tính vào thống kê và trình độ tự động.</span></div>`;
+    tipHtml(canEdit() ? 'tour' : 'tour-view', `${canEdit() ? 'Chạm vào trận để ghi kết quả. ' : ''}Kết quả giải được tính vào thống kê và trình độ tự động.`);
 }

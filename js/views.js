@@ -16,13 +16,13 @@ function render() {
   const act = activePlayers().length;
   const rounds = S.session.rounds, r = curRound();
   renderHero();
-  const tabs = [['players', 'Người chơi', ICON.users], ['play', 'Xếp sân', ICON.court], ['stats', 'Thống kê', ICON.chart], ['money', 'Tiền', ICON.money]];
+  const tabs = [['players', 'Người chơi', ICON.users], ['play', 'Xếp sân', ICON.court], ['stats', 'Thống kê', ICON.chart]];
   document.getElementById('nav').innerHTML = tabs.map(([k, l, ic]) =>
     `<button class="${S.tab === k ? 'on' : ''}" onclick="goTab('${k}')">${ic}${l}${k === 'play' && r && S.tab !== 'play' ? `<span class="badge">${r.no}</span>` : ''}${k === 'players' && room && room.admin && pendingReqs().length ? `<span class="badge" aria-label="${pendingReqs().length} người xin vào">${pendingReqs().length}</span>` : ''}</button>`).join('');
   ensurePlan(); syncQueue();
   if (focusId && !S.players.some(p => p.id === focusId)) focusId = null;
   const app = document.getElementById('app');
-  app.innerHTML = S.tab === 'players' ? viewPlayers() : S.tab === 'play' ? viewPlay() : S.tab === 'money' ? viewMoney() : viewStats();
+  app.innerHTML = S.tab === 'players' ? viewPlayers() : S.tab === 'play' ? viewPlay() : viewStats();
   const bar = document.getElementById('bar');
   bar.innerHTML = canEdit() ? barHtml() : '';
   document.body.classList.toggle('has-bar', !!bar.innerHTML.trim());
@@ -31,7 +31,18 @@ function render() {
   checkMyTurn();
   a11yPass(document.body);
   const inp = document.getElementById('nameInput');
-  if (inp) inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); quickAdd(); } };
+  if (inp) {
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); quickAdd(); } };
+    // dán danh sách nhiều dòng (Zalo…): ô 1 dòng sẽ nuốt mất xuống dòng, nên đổi thành dấu phẩy
+    inp.onpaste = e => {
+      const t = (e.clipboardData || window.clipboardData).getData('text');
+      if (!/[\r\n]/.test(t)) return;
+      e.preventDefault();
+      const list = t.split(/\r?\n/).map(s => s.trim()).filter(Boolean).join(', ');
+      const a = inp.selectionStart, b = inp.selectionEnd, cur = inp.value;
+      inp.value = cur.slice(0, a) + (a && !/,\s*$/.test(cur.slice(0, a)) ? ', ' : '') + list + cur.slice(b);
+    };
+  }
 }
 function renderHero() {
   const act = activePlayers().length, rounds = S.session.rounds;
@@ -71,9 +82,9 @@ function barHtml() {
 }
 
 function quickAdd() {
-  const el = document.getElementById(bulkMode ? 'bulkInput' : 'nameInput');
+  const el = document.getElementById('nameInput');
   const v = el.value; if (!v.trim()) { el.focus(); return; }
-  haptic(); addPlayers(v); bulkMode = false; render();
+  haptic(); addPlayers(v); render();
   const inp = document.getElementById('nameInput'); if (inp) inp.focus();
 }
 
@@ -87,13 +98,10 @@ function viewPlayers() {
       ${ed ? `<button class="toggle ${p.active ? 'on' : ''}" onclick="haptic();togglePlayer('${p.id}')" aria-label="${esc(p.name)} có mặt"></button>` : ''}
     </div>`;
   const ed = canEdit();
-  const add = !ed ? `<div class="ro-note"><i class="i i-eye"></i> Bạn đang xem danh sách của phòng. Chỉ người quản lý được thêm / sửa.</div>` : bulkMode ? `
-    <textarea id="bulkInput" placeholder="Dán danh sách, mỗi dòng 1 tên&#10;Ví dụ:&#10;1. Hùng&#10;2. Lan&#10;3. Minh"></textarea>
-    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" onclick="bulkMode=false;render()">Huỷ</button>
-      <button class="btn primary" style="flex:1" onclick="quickAdd()">Thêm tất cả</button></div>` : `
-    <div class="add-row"><input id="nameInput" type="text" aria-label="Tên người chơi mới" placeholder="Nhập tên người chơi…" enterkeyhint="done" autocomplete="off" maxlength="30">
+  const add = !ed ? `<div class="ro-note"><i class="i i-eye"></i> Bạn đang xem danh sách của phòng. Chỉ người quản lý được thêm / sửa.</div>` : `
+    <div class="add-row"><input id="nameInput" type="text" aria-label="Tên người chơi mới, nhiều tên cách nhau dấu phẩy" aria-describedby="nameHint" placeholder="Nhập tên, hoặc dán danh sách…" enterkeyhint="done" autocomplete="off" maxlength="2000">
       <button class="btn primary" onclick="quickAdd()" aria-label="Thêm">+</button></div>
-    <div style="margin:8px 4px 0"><button class="link" onclick="bulkMode=true;render();document.getElementById('bulkInput').focus()"><i class="i i-clipboard"></i> Dán danh sách nhiều người (từ Zalo…)</button></div>`;
+    <div class="small muted" id="nameHint" style="margin:6px 4px 0">Nhiều tên: cách nhau dấu phẩy, hoặc dán cả danh sách từ Zalo.</div>`;
   const me = meCard('players');
   if (!S.players.length) return `${me}${joinReqCard()}${add}<div class="empty" style="margin-top:20px"><div class="big"><i class="i i-users"></i></div><h3>Chưa có người chơi</h3>
       <p>Thêm tên các thành viên trong nhóm.<br>Danh sách được lưu lại cho các buổi sau.</p></div>`;
@@ -103,7 +111,7 @@ function viewPlayers() {
                    : `<button class="link" onclick="haptic();setAllActive(false)">Bỏ chọn hết</button>`}</div>
     ${on.length ? `<div class="plist">${on.map(row).join('')}</div>` : `<div class="card small muted" style="text-align:center">Bật công tắc để đánh dấu ai có mặt hôm nay</div>`}
     ${off.length ? `<div class="sec-title"><h2>Vắng · ${off.length}</h2></div><div class="plist">${off.map(row).join('')}</div>` : ''}
-    <div class="tip" ${ed ? '' : 'hidden'}><i class="i i-info"></i> <span>Chạm vào tên để sửa tên / trình độ. Trình độ 1 (mới chơi) → 5 (giỏi) giúp chia đội cân sức.</span></div>`;
+    ${ed ? tipHtml('players', 'Chạm vào tên để sửa tên / trình độ. Trình độ 1 (mới chơi) → 5 (giỏi) giúp chia đội cân sức.') : ''}`;
 }
 
 function chip(id, ref, team) {
@@ -117,7 +125,7 @@ function viewPlay() {
   const seg = t ? `<div class="seg sm" style="margin-bottom:12px"><button class="${playView !== 'tour' ? 'on' : ''}" onclick="playView='rounds';render()">${spIco(SP().key)} Xếp sân</button>
     <button class="${playView === 'tour' ? 'on' : ''}" onclick="playView='tour';render()"><i class="i i-trophy"></i> Giải đấu</button></div>` : '';
   if (t && playView === 'tour') return seg + viewTour();
-  const act = activePlayers().length, canTour = canEdit() && !t && act >= 3 * teamSize();
+  const act = activePlayers().length, canTour = canEdit() && !t && S.settings.tour && act >= 3 * teamSize();
   return meCard('play') + seg + viewPlayInner() + (canTour ? `<button class="btn ghost block" style="margin-top:16px" onclick="openTourCreate()"><i class="i i-trophy"></i> Tổ chức giải đấu nhỏ (vòng tròn / loại trực tiếp)</button>` : '');
 }
 function viewPlayInner() {
@@ -161,16 +169,18 @@ function viewPlayInner() {
     ${courts}
     ${canEdit() && r.resting.length >= perCourt() && r.courts.length < MAX_COURTS ? `<button class="add-court" onclick="addCourt()"><i class="i i-plus"></i> Có thêm sân trống? Mở thêm 1 sân<span>Lấy ${perCourt()} người ${q ? 'đầu hàng chờ' : 'đang nghỉ'} vào đánh ngay</span></button>` : ''}
     ${rest}
-    <div class="tip"><i class="i i-info"></i> <span>${canEdit() ? (q ? 'Sân nào đánh xong thì bấm "Xong" ở sân đó. Chạm 2 người để đổi chỗ (kể cả trong hàng chờ).' : 'Chạm 2 người bất kỳ để đổi chỗ (kể cả người đang nghỉ). Bấm <i class="i i-trophy"></i> để ghi đội thắng. Tuỳ chọn.')
-      : 'Chạm vào tên để tô sáng người đó và xem lịch đánh / nghỉ. Trang tự cập nhật khi người quản lý thay đổi.'}</span></div>
+    ${canEdit() ? (q ? tipHtml('play-q', 'Sân nào đánh xong thì bấm "Xong" ở sân đó. Chạm 2 người để đổi chỗ (kể cả trong hàng chờ).')
+        : tipHtml('play', 'Chạm 2 người bất kỳ để đổi chỗ (kể cả người đang nghỉ). Bấm <i class="i i-trophy"></i> để ghi đội thắng. Tuỳ chọn.'))
+      : tipHtml('play-view', 'Chạm vào tên để tô sáng người đó và xem lịch đánh / nghỉ. Trang tự cập nhật khi người quản lý thay đổi.')}
     ${upcomingHtml(r)}`;
 }
 
+let planAll = false; // lịch dự kiến: mặc định chỉ hiện 1 vòng
 function upcomingHtml(r) {
   const plan = S.session.plan || [];
   if (!plan.length) return '';
   const nmBtn = id => `<button class="nb ${focusId === id ? 'hl' : ''}" onclick="focusP('${id}')">${esc(P(id).name)}</button>`;
-  let focus = `<div class="tip" style="margin-top:0"><i class="i i-info"></i> <span>Chạm vào tên bất kỳ để xem lịch đánh / nghỉ của người đó.</span></div>`;
+  let focus = tipHtml('plan-focus', 'Chạm vào tên bất kỳ để xem lịch đánh / nghỉ của người đó.', 'i-info', 'margin-top:0');
   if (focusId) {
     const all = [r, ...plan];
     const plays = all.filter(rd => rd.courts.some(c => [...c.a, ...c.b].includes(focusId))).map(rd => rd.no);
@@ -179,21 +189,24 @@ function upcomingHtml(r) {
       <div class="small">${spIco(SP().key)} Đánh: ${plays.length ? "vòng " + plays.join(", ") : "—"}${rests.length ? ` · <i class="i i-coffee"></i> Nghỉ: vòng ${rests.join(", ")}` : ""}</div></div>
       <button class="x" onclick="focusP('${focusId}')" aria-label="Bỏ chọn"><i class="i i-x"></i></button></div>`;
   }
-  const cards = plan.map(rd => `
+  const shown = planAll ? plan : plan.slice(0, 1), more = plan.length - shown.length;
+  const cards = shown.map(rd => `
     <div class="next-card">
       <div class="nh"><b>Vòng ${rd.no}</b><span class="tag">Dự kiến</span></div>
       ${rd.courts.map((c, i) => `<div class="nrow"><span class="sn">${esc(cShort(c, i))}</span>
         <div class="pair">${c.a.map(nmBtn).join('')}</div><span class="vsm">vs</span><div class="pair r">${c.b.map(nmBtn).join('')}</div></div>`).join('')}
       ${rd.resting.length ? `<div class="nrest"><i class="i i-coffee"></i> <div class="pair-wrap">${rd.resting.map(nmBtn).join('')}</div></div>` : ''}
     </div>`).join('');
-  return `<div class="sec-title" style="margin-top:22px"><h2>Các vòng tiếp theo</h2>${canEdit() ? `<button class="link" onclick="replan()"><i class="i i-refresh"></i> Xếp lại lịch</button>` : ''}</div>
-    ${focus}${cards}
-    <div class="tip" ${canEdit() ? '' : 'hidden'}><i class="i i-info"></i> <span>Lịch dự kiến giữ nguyên khi bấm "Vòng tiếp". Lịch tự tính lại nếu có người đến/về, đổi chỗ hoặc đổi cài đặt.</span></div>`;
+  const toggle = plan.length > 1 ? `<button class="btn ghost block plan-more" onclick="planAll=!planAll;render()" aria-expanded="${planAll}">
+      ${planAll ? 'Thu gọn' : `Xem thêm ${more} vòng dự kiến`} <span class="chev ${planAll ? 'up' : ''}">${ICON.chev}</span></button>` : '';
+  return `<div class="sec-title" style="margin-top:22px"><h2>${plan.length > 1 ? 'Các vòng tiếp theo' : 'Vòng tiếp theo'}</h2>${canEdit() ? `<button class="link" onclick="replan()"><i class="i i-refresh"></i> Xếp lại lịch</button>` : ''}</div>
+    ${focus}${cards}${toggle}
+    ${canEdit() ? tipHtml('plan', 'Lịch dự kiến giữ nguyên khi bấm "Vòng tiếp". Lịch tự tính lại nếu có người đến/về, đổi chỗ hoặc đổi cài đặt.') : ''}`;
 }
 
 let statsRange = 'session';
 function statsSeg() {
-  return `<div class="seg sm" style="margin-bottom:12px">${[['session', 'Buổi này'], ['month', 'Tháng này'], ['all', 'Tất cả']].map(([k, l]) =>
+  return `<div class="seg sm" style="margin-bottom:12px">${[['session', 'Buổi này'], ['all', 'Tất cả']].map(([k, l]) =>
     `<button class="${statsRange === k ? 'on' : ''}" onclick="statsRange='${k}';render()">${l}</button>`).join('')}</div>`;
 }
 function pairsHtml(list, title) {
@@ -204,9 +217,9 @@ function pairsHtml(list, title) {
     <div class="nums"><div><b>${x.w}/${x.g}</b>thắng</div><div><b>${Math.round(x.rate * 100)}%</b>tỉ lệ</div></div></div>`).join('')}</div>`;
 }
 function viewStatsLong() {
-  const ag = aggregate(statsRange), R = ratingsNow();
+  const ag = aggregate(), R = ratingsNow();
   const ids = Object.keys(ag.players).filter(id => S.players.some(p => p.id === id));
-  if (!ids.length) return `${statsSeg()}<div class="card empty"><div class="big"><i class="i i-calendar"></i></div><h3>Chưa có buổi nào ${statsRange === 'month' ? 'trong tháng này' : ''}</h3>
+  if (!ids.length) return `${statsSeg()}<div class="card empty"><div class="big"><i class="i i-calendar"></i></div><h3>Chưa có buổi nào</h3>
     <p>Mỗi lần bấm "Bắt đầu buổi mới", tổng kết buổi cũ sẽ được lưu vào đây.</p></div>`;
   const rows = ids.map(id => ({ p: P(id), ...ag.players[id] })).sort((a, b) => (b.w - a.w) || (b.w / b.pl - a.w / a.pl) || (b.df - a.df) || (b.pl - a.pl));
   const anyW = rows.some(r => r.w);
@@ -219,7 +232,7 @@ function viewStatsLong() {
         ${anyW ? `<div class="bar-track"><div class="bar-fill" style="width:${rate}%"></div></div>` : ''}</div>
       <div class="nums"><div><b>${r.pl}</b>trận</div>${anyW ? `<div><b>${r.w}</b>thắng</div><div><b>${rate}%</b>tỉ lệ</div>` : ''}</div></div>`; }).join('')}</div>
     ${pairsHtml(bestPairs(ag.pairs, 3), '<i class="i i-users"></i> Cặp đồng đội ăn ý nhất')}
-    <div class="tip"><i class="i i-info"></i> <span>Tính cả buổi đang chơi. Cặp ăn ý: đánh cùng nhau từ 3 trận có kết quả trở lên.</span></div>`;
+    ${tipHtml('stats-long', 'Tính cả buổi đang chơi. Cặp ăn ý: đánh cùng nhau từ 3 trận có kết quả trở lên.')}`;
 }
 function viewStats() {
   if (statsRange !== 'session') return viewStatsLong();
@@ -258,8 +271,7 @@ function viewStats() {
       <div class="tile"><b>${matches}</b><span>trận đấu</span></div><div class="tile"><b>${list.length}</b><span>người chơi</span></div></div>
     <div class="sec-title"><h2>${anyWin ? 'Bảng xếp hạng' : 'Số trận mỗi người'}</h2></div>
     ${rows && (doneR.length || tc.length) ? `<div class="plist">${rows}</div>` : `<div class="card small muted" style="text-align:center">Bấm "Xong" sau mỗi vòng để tính thống kê</div>`}
-    ${pairsHtml(bestPairs(sessionPairs(), 2), '<i class="i i-users"></i> Cặp ăn ý buổi này')}
     <div class="sec-title"><h2>Lịch sử</h2></div>
-    <div class="tip" style="margin:0 4px 10px" ${canEdit() ? '' : 'hidden'}><i class="i i-pencil"></i> <span>Chạm vào một trận để ghi hoặc sửa kết quả, kể cả các vòng đã xong.</span></div>${hist}
+    ${canEdit() ? tipHtml('history', 'Chạm vào một trận để ghi hoặc sửa kết quả, kể cả các vòng đã xong.', 'i-pencil', 'margin:0 4px 10px') : ''}${hist}
     ${canEdit() ? `<button class="btn danger block" style="margin-top:8px" onclick="newSession()"><i class="i i-refresh"></i> Bắt đầu buổi mới</button>` : ''}`;
 }

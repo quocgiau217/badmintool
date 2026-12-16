@@ -17,7 +17,6 @@ const ICON = {
   shuffle: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>',
   next: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>',
   chev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
-  money: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><path d="M16 15h2"/><path d="M6 6V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/></svg>',
   edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
 };
 
@@ -137,6 +136,10 @@ function setFormat(f) {
 }
 function setFlow(f) { S.settings.flow = f; save(); render(); if (document.getElementById('sheet').classList.contains('show')) openSettings(); }
 const fmtElapsed = t => { const s = Math.max(0, Math.floor((nowSrv() - t) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function setTourOn(on) {
+  S.settings.tour = !!on; save(); render(); if (document.getElementById('sheet').classList.contains('show')) openSettings();
+  toast(on ? 'Nút tổ chức giải đấu hiện ở cuối trang Xếp sân' : 'Đã ẩn nút tổ chức giải đấu');
+}
 function setMode(m) { S.settings.mode = m; save(); render(); if (document.getElementById('sheet').classList.contains('show')) openSettings(); }
 function settingsHtml() {
   const act = activePlayers().length, K = perCourt(), maxC = Math.max(1, Math.floor(act / K));
@@ -150,21 +153,46 @@ function settingsHtml() {
       <button onclick="setCourts(${S.settings.courts - 1})" ${S.settings.courts <= 1 ? 'disabled' : ''} aria-label="Bớt sân">−</button>
       <div><b>${S.settings.courts}</b><span>sân</span></div>
       <button onclick="setCourts(${S.settings.courts + 1})" ${S.settings.courts >= MAX_COURTS ? 'disabled' : ''} aria-label="Thêm sân">+</button></div></div>
-    <div class="field"><label>Tên sân <span class="hint-i">— vd: Sân 3, Sân 7 theo nhà thi đấu</span></label><div class="cnames">
-      ${Array.from({ length: S.settings.courts }, (_, i) => `<input type="text" maxlength="20" placeholder="Sân ${i + 1}"
-        value="${esc(((S.settings.courtNames || [])[i] || '').trim())}" onchange="setCourtName(${i},this.value)" aria-label="Tên sân ${i + 1}">`).join('')}</div></div>
     <div class="field"><label>Cách luân phiên</label><div class="mode">
       <button class="${S.settings.flow !== 'queue' ? 'on' : ''}" onclick="setFlow('rounds')"><b><i class="i i-refresh"></i> Theo vòng</b><span>Các sân đổi người cùng lúc</span></button>
       <button class="${S.settings.flow === 'queue' ? 'on' : ''}" onclick="setFlow('queue')"><b><i class="i i-forward"></i> Xếp hàng</b><span>Sân nào xong, người chờ vào ngay</span></button>
     </div></div>
+    ${act >= K ? `<div class="info"><i class="i i-info"></i> <div>Mỗi vòng <b>${playing}</b> người vào ${used} sân${rest ? `, <b>${rest}</b> người nghỉ luân phiên` : ', không ai phải nghỉ'}.
+      ${S.settings.courts > maxC ? `<br>Có ${S.settings.courts} sân nhưng chỉ đủ người cho ${maxC} sân.` : ''}</div></div>` : ''}
+    <details class="adv" ${advOpen ? 'open' : ''} ontoggle="advOpen=this.open"><summary><span><b>Nâng cao</b><span class="small muted">${advSummary()}</span></span><span class="chev">${ICON.chev}</span></summary>
+    <div class="adv-body">
+    <div class="field"><label>Tên sân <span class="hint-i">— vd: Sân 3, Sân 7 theo nhà thi đấu</span></label><div class="cnames">
+      ${Array.from({ length: S.settings.courts }, (_, i) => `<input type="text" maxlength="20" placeholder="Sân ${i + 1}"
+        value="${esc(((S.settings.courtNames || [])[i] || '').trim())}" onchange="setCourtName(${i},this.value)" aria-label="Tên sân ${i + 1}">`).join('')}</div></div>
     <div class="field"><label>Cách xếp</label><div class="mode">
       <button class="${S.settings.mode === 'balanced' ? 'on' : ''}" onclick="setMode('balanced')"><b><i class="i i-scale"></i> Cân trình</b><span>2 đội ngang sức</span></button>
       <button class="${S.settings.mode === 'random' ? 'on' : ''}" onclick="setMode('random')"><b><i class="i i-dice"></i> Ngẫu nhiên</b><span>Bỏ qua trình độ</span></button>
     </div></div>
     <label class="check" style="margin:-4px 2px 14px"><input type="checkbox" ${S.settings.autoLevel ? 'checked' : ''} onchange="setAutoLevel(this.checked)">
       <i class="i i-trend"></i> Trình độ tự cập nhật theo kết quả thắng/thua</label>
+    <label class="check" style="margin:-4px 2px 14px"><input type="checkbox" ${S.settings.tour ? 'checked' : ''} onchange="setTourOn(this.checked)">
+      <i class="i i-trophy"></i> Có giải đấu nhỏ (vòng tròn / loại trực tiếp)</label>
     <div class="field" ${S.settings.flow === 'queue' ? 'hidden' : ''}><label>Xem trước lịch</label><div class="seg">${[0, 2, 3, 5, 8].map(n =>
       `<button class="${S.settings.preview === n ? 'on' : ''}" onclick="setPreview(${n})">${n ? n + ' vòng' : 'Tắt'}</button>`).join('')}</div></div>
-    ${act >= K ? `<div class="info"><i class="i i-info"></i> <div>Mỗi vòng <b>${playing}</b> người vào ${used} sân${rest ? `, <b>${rest}</b> người nghỉ luân phiên` : ', không ai phải nghỉ'}.
-      ${S.settings.courts > maxC ? `<br>Có ${S.settings.courts} sân nhưng chỉ đủ người cho ${maxC} sân.` : ''}</div></div>` : ''}`;
+    </div></details>`;
+}
+// Phần "Nâng cao" của cài đặt: đóng sẵn, dòng phụ cho biết đang chọn gì
+let advOpen = false;
+function advSummary() {
+  const st = S.settings, named = (st.courtNames || []).some(x => x && x.trim());
+  return [st.mode === 'random' ? 'Ngẫu nhiên' : 'Cân trình', st.autoLevel ? 'trình tự cập nhật' : '', st.tour ? 'có giải đấu' : '',
+    st.flow === 'queue' ? '' : st.preview ? `xem trước ${st.preview} vòng` : 'không xem trước', named ? 'đã đặt tên sân' : ''].filter(Boolean).join(' · ');
+}
+
+/* Gợi ý: hiện đến khi người dùng bấm × (nhớ trên máy này, không đồng bộ lên phòng) */
+let SEEN_TIPS = {}; try { SEEN_TIPS = JSON.parse(localStorage.getItem('xepsan-tips') || '{}') || {}; } catch (e) {}
+function tipHtml(key, body, icon = 'i-info', style = '') {
+  if (SEEN_TIPS[key]) return '';
+  return `<div class="tip"${style ? ` style="${style}"` : ''}><i class="i ${icon}"></i> <span>${body}</span>
+    <button class="tip-x" onclick="dismissTip('${key}')" aria-label="Ẩn gợi ý này"><i class="i i-x"></i></button></div>`;
+}
+function dismissTip(key) {
+  haptic(); SEEN_TIPS[key] = 1;
+  try { localStorage.setItem('xepsan-tips', JSON.stringify(SEEN_TIPS)); } catch (e) {}
+  render();
 }

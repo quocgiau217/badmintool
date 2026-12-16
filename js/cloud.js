@@ -412,7 +412,7 @@ function viewLobby() {
       value="${esc(lobbyQ)}" oninput="lobbyQ=this.value;renderRoomList()"></div>
     <div id="roomList" style="margin-top:12px"></div>
     <button class="btn ghost block" style="margin-top:18px" onclick="goLocal()"><i class="i i-phone"></i> Dùng trên máy này, không vào phòng</button>
-    <div class="tip"><i class="i i-info"></i> <span>Chạm vào một phòng rồi nhập mật khẩu do người quản lý gửi. Phòng đã vào sẽ nằm ở mục "Phòng của bạn", lần sau chạm là vào luôn.</span></div>`;
+    ${tipHtml('lobby', 'Chạm vào một phòng rồi nhập mật khẩu do người quản lý gửi. Phòng đã vào sẽ nằm ở mục "Phòng của bạn", lần sau chạm là vào luôn.')}`;
 }
 function renderRoomList() {
   const el = document.getElementById('roomList'); if (!el) return;

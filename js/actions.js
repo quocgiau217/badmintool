@@ -1,6 +1,6 @@
 /* ================== ACTIONS ================== */
 function addPlayers(text) {
-  const names = text.split(/[\n,;]+/).map(s => s.replace(/^\s*\d+[.)\-\s]+/, '').trim()).filter(Boolean);
+  const names = text.split(/[\n,;]+/).map(s => s.replace(/^\s*\d+[.)\-\s]+/, '').trim().slice(0, 30)).filter(Boolean);
   let added = 0;
   names.forEach(n => {
     if (S.players.some(p => p.name.toLowerCase() === n.toLowerCase())) return;
@@ -59,7 +59,7 @@ function finishRound() {
   toast(`Bắt đầu vòng ${S.session.rounds.length}`);
 }
 function newSession() {
-  confirmSheet('Bắt đầu buổi mới?', 'Tổng kết buổi này được lưu vào thống kê "Tất cả". Lịch đấu, kết quả chi tiết và khoản chi của buổi sẽ được xoá. Danh sách người chơi vẫn giữ.', 'Bắt đầu buổi mới', () => {
+  confirmSheet('Bắt đầu buổi mới?', 'Tổng kết buổi này được lưu vào thống kê "Tất cả". Lịch đấu và kết quả chi tiết của buổi sẽ được xoá. Danh sách người chơi vẫn giữ.', 'Bắt đầu buổi mới', () => {
     undoable('Bắt đầu buổi mới', () => {
       closeSession();
       S.session = { rounds: [], credit: {}, started: Date.now() }; selSlot = null; save(); render();

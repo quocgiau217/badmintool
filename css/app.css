@@ -46,7 +46,7 @@ button:active{transform:scale(.97)}
 input,textarea,select{caret-color:var(--brand);accent-color:var(--brand)}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:inherit}
 input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
-.num,.pill b,.tile b,.lb .nums b,.amt,.money-hero b,.timer,.score,.sc,.tsc,.score-btn,.stepper b,.qn,.rank,.medal{font-variant-numeric:tabular-nums}
+.num,.pill b,.tile b,.lb .nums b,.timer,.score,.sc,.tsc,.score-btn,.stepper b,.qn,.rank,.medal{font-variant-numeric:tabular-nums}
 input,textarea{font:inherit;color:var(--text)}
 svg{display:block}
 
@@ -111,9 +111,9 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
 .prow.off .av{filter:grayscale(1);opacity:.45}
 .prow.off .nm{color:var(--muted)}
 .toggle{width:46px;height:28px;border-radius:999px;background:var(--line-2);position:relative;flex:none;transition:background .2s}
-/* vùng chạm rộng hơn phần nhìn thấy (công tắc, ô đã trả, nút nhỏ trong thẻ) */
-.toggle::before,.paybox::before,.score-btn::before,.lvbtn::before,.nb::before,.rx::before{content:"";position:absolute;inset:-8px}
-.paybox,.score-btn,.lvbtn,.nb,.rx{position:relative}
+/* vùng chạm rộng hơn phần nhìn thấy (công tắc, nút nhỏ trong thẻ) */
+.toggle::before,.score-btn::before,.lvbtn::before,.nb::before,.rx::before{content:"";position:absolute;inset:-8px}
+.score-btn,.lvbtn,.nb,.rx{position:relative}
 .lvbtn{min-height:44px;display:inline-flex;align-items:center}
 .toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;
   box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
@@ -209,6 +209,21 @@ textarea{width:100%;min-height:120px;border-radius:16px;border:1px solid var(--l
 .rest-wrap .chip{width:auto;background:var(--surface-2);padding-right:12px}
 .tip{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);margin:12px 4px 0}
 .tip>.i,.info>.i{margin-top:2px}
+.tip>span{flex:1;min-width:0}
+.tip-x{flex:none;width:28px;height:28px;margin:-5px -4px 0 0;border-radius:8px;display:grid;place-items:center;color:var(--muted);position:relative}
+.tip-x::before{content:"";position:absolute;inset:-8px}
+.tip-x .i{width:14px;height:14px}
+/* cài đặt nâng cao */
+.adv{border-top:1px solid var(--line);margin-top:14px}
+.adv summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 2px;cursor:pointer}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.adv summary .chev{margin-left:auto;transition:transform .2s;color:var(--muted)}
+.adv[open] summary .chev{transform:rotate(180deg)}
+.adv-body{padding-top:4px}
+.plan-more{margin-top:2px;gap:6px}
+.plan-more .chev{display:inline-flex;transition:transform .2s}
+.plan-more .chev.up{transform:rotate(180deg)}
 .anim{animation:rise .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 
@@ -410,30 +425,12 @@ nav .badge{position:absolute;top:6px;right:calc(50% - 22px);min-width:18px;heigh
   .toast{transition:opacity .2s;transform:translate(-50%,0)}
 }
 
-/* ---------- tiền ---------- */
-.money-hero{display:grid;grid-template-columns:1fr;gap:10px}
-.money-hero>div{display:flex;flex-direction:column}
-.money-hero b{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
-.money-hero b.big{font-size:32px;letter-spacing:-.02em}
-.money-hero .bar-track{height:8px;border-radius:4px;margin:0}
-.money-hero .mh-total{border-top:1px solid var(--line);padding-top:10px}
-.mlist{padding:4px 14px}
-.mrow{display:flex;width:100%;min-height:48px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px dashed var(--line);text-align:left}
-.mrow:first-child{border-top:0}
-.mrow b{font-weight:700}
-.lb .tap{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left}
-.lb .amt{font-size:15px;font-weight:700;flex:none}
-.lb.paid .amt{color:var(--muted);text-decoration:line-through}
 .lb .meta{font-size:12px;color:var(--muted)}
-.paybox{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--line-2);display:grid;place-items:center;flex:none;color:var(--on-brand)}
-.paybox.on{background:var(--brand);border-color:var(--brand)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .chipbtn{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:999px;background:var(--surface-2);font-size:13px;font-weight:600}
 .chipbtn{border:1.5px solid transparent}
 .chipbtn.on{background:var(--accent-soft);border-color:var(--accent)}
 .sel{width:100%;height:50px;border-radius:14px;border:1px solid var(--line-2);background:var(--surface-2);padding:0 12px;font:inherit;color:var(--text)}
-.qr{width:min(280px,80vw);aspect-ratio:1;border-radius:16px;background:#fff;padding:8px;border:1px solid var(--line);margin:4px auto 0;display:block}
-nav button{font-size:10.5px}
 
 /* ---------- thẻ "Tôi" ---------- */
 .me-card{display:flex;align-items:center;gap:10px;width:100%;background:var(--surface);border-radius:18px;padding:10px 12px;margin-bottom:12px;text-align:left;border:1px solid var(--line)}

@@ -1,6 +1,6 @@
 /* ================== ACTIONS ================== */
 function addPlayers(text) {
-  const names = text.split(/[\n,;]+/).map(s => s.replace(/^\s*\d+[.)\-\s]+/, '').trim()).filter(Boolean);
+  const names = text.split(/[\n,;]+/).map(s => s.replace(/^\s*\d+[.)\-\s]+/, '').trim().slice(0, 30)).filter(Boolean);
   let added = 0;
   names.forEach(n => {
     if (S.players.some(p => p.name.toLowerCase() === n.toLowerCase())) return;

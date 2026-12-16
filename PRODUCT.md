@@ -26,7 +26,7 @@ Built around how Vietnamese groups actually play: the schedule and invite live i
 ## Capabilities and Constraints
 - Static web app (HTML/CSS/vanilla JS in `js/`), no build step, deployable to GitHub Pages; optional Firebase Realtime Database on the free Spark plan for shared rooms.
 - Pairing: rounds or queue mode, 1–10 courts, doubles/singles, balanced (levels 1–5 or Elo ratings) or random, late-arrival credit, add/remove court mid-round, planned rounds preview.
-- Results, session stats, multi-session archive, best partner pairs, mini tournaments (round robin, knockout).
+- Results, session stats, multi-session archive, best partner pairs, optional mini tournaments (round robin, knockout).
 - Self check-in, "your turn" alerts, share as text or image.
 - Must keep working offline (service worker; edits sync on reconnect).
 - Terminology (keep consistent): phòng, quản lý / quản lý phụ / người xem, vòng, sân, nghỉ, hàng chờ, có mặt / vắng, trình độ, buổi, giải đấu.

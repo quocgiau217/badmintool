@@ -68,9 +68,8 @@ function closeSession() {
 }
 
 /* ---------- gộp thống kê theo khoảng thời gian ---------- */
-function aggregate(range) {
-  const now = new Date(), from = range === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1).getTime() : 0;
-  const list = (S.archive || []).filter(a => a.d >= from).slice();
+function aggregate() {
+  const list = (S.archive || []).slice();
   const cur = sessionSummary(); if (cur) list.unshift(cur);
   const P_ = {}, pairs = {};
   list.forEach(a => {

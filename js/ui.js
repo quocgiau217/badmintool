@@ -136,6 +136,10 @@ function setFormat(f) {
 }
 function setFlow(f) { S.settings.flow = f; save(); render(); if (document.getElementById('sheet').classList.contains('show')) openSettings(); }
 const fmtElapsed = t => { const s = Math.max(0, Math.floor((nowSrv() - t) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function setTourOn(on) {
+  S.settings.tour = !!on; save(); render(); if (document.getElementById('sheet').classList.contains('show')) openSettings();
+  toast(on ? 'Nút tổ chức giải đấu hiện ở cuối trang Xếp sân' : 'Đã ẩn nút tổ chức giải đấu');
+}
 function setMode(m) { S.settings.mode = m; save(); render(); if (document.getElementById('sheet').classList.contains('show')) openSettings(); }
 function settingsHtml() {
   const act = activePlayers().length, K = perCourt(), maxC = Math.max(1, Math.floor(act / K));
@@ -166,6 +170,8 @@ function settingsHtml() {
     </div></div>
     <label class="check" style="margin:-4px 2px 14px"><input type="checkbox" ${S.settings.autoLevel ? 'checked' : ''} onchange="setAutoLevel(this.checked)">
       <i class="i i-trend"></i> Trình độ tự cập nhật theo kết quả thắng/thua</label>
+    <label class="check" style="margin:-4px 2px 14px"><input type="checkbox" ${S.settings.tour ? 'checked' : ''} onchange="setTourOn(this.checked)">
+      <i class="i i-trophy"></i> Có giải đấu nhỏ (vòng tròn / loại trực tiếp)</label>
     <div class="field" ${S.settings.flow === 'queue' ? 'hidden' : ''}><label>Xem trước lịch</label><div class="seg">${[0, 2, 3, 5, 8].map(n =>
       `<button class="${S.settings.preview === n ? 'on' : ''}" onclick="setPreview(${n})">${n ? n + ' vòng' : 'Tắt'}</button>`).join('')}</div></div>
     </div></details>`;
@@ -174,7 +180,7 @@ function settingsHtml() {
 let advOpen = false;
 function advSummary() {
   const st = S.settings, named = (st.courtNames || []).some(x => x && x.trim());
-  return [st.mode === 'random' ? 'Ngẫu nhiên' : 'Cân trình', st.autoLevel ? 'trình tự cập nhật' : '',
+  return [st.mode === 'random' ? 'Ngẫu nhiên' : 'Cân trình', st.autoLevel ? 'trình tự cập nhật' : '', st.tour ? 'có giải đấu' : '',
     st.flow === 'queue' ? '' : st.preview ? `xem trước ${st.preview} vòng` : 'không xem trước', named ? 'đã đặt tên sân' : ''].filter(Boolean).join(' · ');
 }
 

@@ -57,7 +57,7 @@ function sanitizeState(raw) {
   }).slice(0, 200);
   const settings = {
     courts: int(set.courts, 1, 10, 2), mode: oneOf(set.mode, ['balanced', 'random'], 'balanced'),
-    preview: oneOf(set.preview, [0, 2, 3, 5, 8], 3), format: oneOf(set.format, ['doubles', 'singles'], 'doubles'), autoLevel: !!set.autoLevel, flow: oneOf(set.flow, ['rounds', 'queue'], 'rounds'), sport: oneOf(set.sport, ['badminton', 'pickleball'], 'badminton'),
+    preview: oneOf(set.preview, [0, 2, 3, 5, 8], 3), format: oneOf(set.format, ['doubles', 'singles'], 'doubles'), autoLevel: !!set.autoLevel, tour: !!set.tour, flow: oneOf(set.flow, ['rounds', 'queue'], 'rounds'), sport: oneOf(set.sport, ['badminton', 'pickleball'], 'badminton'),
     courtNames: arr(set.courtNames).slice(0, 10).map(x => str(x, 20)),
   };
   const session = {
@@ -93,7 +93,6 @@ let S = loadState();
 const save = () => { R_CACHE = null; try { localStorage.setItem(ctxKey(), JSON.stringify(S)); } catch (e) {} if (room && room.admin) schedulePush(); };
 let selSlot = null;     // ô đang chọn để đổi chỗ: {c, t, i} hoặc {rest:i}
 let animNext = false;   // hiệu ứng khi vừa xếp vòng mới
-let bulkMode = false;   // ô dán nhiều tên
 let focusId = null;     // người đang được tô sáng để xem lịch
 const openHist = new Set(); // các vòng đang mở trong Lịch sử
 function histToggle(no, open) { open ? openHist.add(no) : openHist.delete(no); }

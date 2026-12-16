@@ -11,14 +11,14 @@ Web app chạy trên điện thoại để xếp cặp đánh đôi **cầu lôn
 - **2 cách luân phiên**: **Theo vòng** (các sân đổi người cùng lúc, có lịch dự kiến 2–8 vòng) hoặc **Xếp hàng** (sân nào xong thì 4 người đầu hàng vào ngay, người vừa đánh xuống cuối hàng).
 - **Sân linh hoạt**: 1–10 sân, đặt tên theo nhà thi đấu, mở thêm / bỏ sân ngay giữa vòng; **đồng hồ** đếm thời gian từng sân.
 - **Đổi chỗ thủ công**, **ghi tỉ số**, sửa kết quả cả các vòng đã xong.
-- **Giải đấu nhỏ**: vòng tròn (bảng xếp hạng) hoặc loại trực tiếp (nhánh đấu, hạt giống, miễn đấu, **tranh hạng 3**, bục trao giải); tự chia đội cân trình; **lịch theo giờ và sân** (giờ bắt đầu, phút/trận, số sân — không đội nào đánh 2 trận cùng lúc).
+- **Giải đấu nhỏ** (bật trong Cài đặt → Nâng cao): vòng tròn (bảng xếp hạng) hoặc loại trực tiếp (nhánh đấu, hạt giống, miễn đấu, **tranh hạng 3**, bục trao giải); tự chia đội cân trình; **lịch theo giờ và sân** (giờ bắt đầu, phút/trận, số sân — không đội nào đánh 2 trận cùng lúc).
 - **Hoàn tác**: bấm nhầm *Xong vòng*, *Xong sân*, *Xếp lại*, *Bắt đầu buổi mới*… có 10 giây để bấm **Hoàn tác**.
 - **Gửi nhóm**: dạng **ảnh** (vòng hiện tại + lịch dự kiến, hoặc sân & hàng chờ) hoặc dạng chữ cho Zalo, Messenger.
 
 **Người chơi & thống kê**
-- Thêm nhanh nhiều tên (dán từ Zalo), tích người có mặt, trình độ 1–5.
+- Một ô thêm tên: gõ nhiều tên cách nhau dấu phẩy hoặc dán cả danh sách từ Zalo, tích người có mặt, trình độ 1–5.
 - **Trình độ tự cập nhật** (tuỳ chọn, kiểu Elo): thắng tăng, thua giảm, thắng đậm tăng nhiều hơn; cân đội theo điểm này.
-- **Thống kê** Buổi này / Tháng này / Tất cả (mỗi buổi được lưu tổng kết khi bắt đầu buổi mới), bảng xếp hạng, **cặp đồng đội ăn ý nhất**.
+- **Thống kê** Buổi này / Tất cả (mỗi buổi được lưu tổng kết khi bắt đầu buổi mới), bảng xếp hạng, **cặp đồng đội ăn ý nhất**.
 
 **Phòng online** (tuỳ chọn, Firebase miễn phí)
 - **Sảnh phòng**: mở web là thấy danh sách phòng (lọc theo môn, tìm theo tên), tạo phòng / nhập mã; phòng đã vào nằm ở *Phòng của bạn*.

@@ -20,6 +20,7 @@ When a group shares a few rented courts, someone has to keep track of who has re
 
 - **Fair rotation:** people with the fewest matches play first, and late arrivals are not made to play catch-up
 - **Balanced teams:** uses skill levels from 1 to 5, or ratings that update after each result
+- **Edit upcoming rounds:** swap players in a planned round before it starts; the edit is kept when people arrive or leave, and later rounds are rebuilt to stay fair
 - **Two ways to run a session:** all courts change together in rounds, or the next people in the queue go on as soon as a court is free
 - **Flexible courts:** 1 to 10 courts, singles or doubles, and courts can be added or removed mid-session
 - **Results:** scores, rankings and best partners, plus small round-robin or knockout tournaments

@@ -142,7 +142,7 @@ function edSave() {
 function tapSlot(ref) {
   const r = curRound(); if (!r) return;
   haptic();
-  if (!selSlot) { selSlot = ref; render(); return; }
+  if (!selSlot || selSlot.p != null) { selSlot = ref; render(); return; }
   const get = s => s.rest != null ? r.resting[s.rest] : r.courts[s.c][s.t][s.i];
   const set = (s, v) => { if (s.rest != null) r.resting[s.rest] = v; else r.courts[s.c][s.t][s.i] = v; };
   const same = JSON.stringify(selSlot) === JSON.stringify(ref);
@@ -184,5 +184,23 @@ function openShare() {
       ${last ? `<button class="btn" onclick="shareRound(true)"><i class="i i-calendar"></i> Cả lịch</button>` : ''}</div></div>`);
 }
 function focusP(id) { haptic(); focusId = focusId === id ? null : id; render(); }
+/* ---------- Chỉnh trước các vòng dự kiến ---------- */
+let planEdit = null; // số thứ tự (vòng) đang chỉnh
+function editPlanRound(no) { haptic(); planEdit = planEdit === no ? null : no; selSlot = null; render(); }
+function tapPlan(no, ref) {
+  const plan = S.session.plan || [], k = plan.findIndex(rd => rd.no === no), rd = plan[k]; if (!rd) return;
+  haptic(); ref = { ...ref, p: no };
+  if (!selSlot || selSlot.p !== no) { selSlot = ref; render(); return; }
+  const get = s => s.rest != null ? rd.resting[s.rest] : rd.courts[s.c][s.t][s.i];
+  const set = (s, v) => { if (s.rest != null) rd.resting[s.rest] = v; else rd.courts[s.c][s.t][s.i] = v; };
+  if (JSON.stringify(selSlot) !== JSON.stringify(ref)) {
+    const a = get(selSlot), b = get(ref); set(selSlot, b); set(ref, a);
+    rd.edited = true;
+    // các vòng sau vòng chỉnh tay cuối cùng được xếp lại cho công bằng (ai vừa bị cho nghỉ sẽ được ưu tiên)
+    S.session.plan = plan.slice(0, Math.max(k, lastEdited(plan)) + 1);
+    ensurePlan();
+  }
+  selSlot = null; save(); render();
+}
 function replan() { haptic(); ensurePlan(true); render(); toast('Đã xếp lại lịch dự kiến'); }
 function setPreview(n) { S.settings.preview = n; save(); render(); if (document.getElementById('sheet').classList.contains('show')) openSettings(); }

@@ -43,6 +43,7 @@ function cleanRound(r) {
   r = obj(r);
   const out = { no: int(r.no, 1, 99999, 1), courts: arr(r.courts).slice(0, 10).map(cleanCourt), resting: ids(r.resting), done: !!r.done };
   if (r.q) out.q = true;
+  if (r.edited) out.edited = true;
   return out;
 }
 function sanitizeState(raw) {

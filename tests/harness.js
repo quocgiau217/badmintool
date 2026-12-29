@@ -23,6 +23,7 @@ function loadApp() {
   get S() { return S; }, set S(v) { S = v; },
   defaultState, buildRound, bestArrangement, computeStats, generateRound, finishRound, giveCredit, addPlayers,
   togglePlayer, addCourt, removeCourt, activePlayers, curRound, ensurePlan, pairKey, P, uid, sanitize: sanitizeState,
+  tapPlan, tapSlot, replan, planSig, planValid,
   mergeStates, undoable, undoLast, tourMatches, tourSchedule, koThird, finishCourt, syncQueue, makeTeams, rrRounds, rrTable, koRounds, tourCourts, seedOrder, ratingsNow, closeSession, aggregate, bestPairs, sessionPairs, lvOf, setLevel, newSession, setWinner,
 };`, ctx, { filename: 'app-bundle.js' });
   return ctx.app;

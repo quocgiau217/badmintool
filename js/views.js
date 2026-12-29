@@ -163,7 +163,7 @@ function viewPlayInner() {
       <div class="hd"><i class="i i-coffee"></i> Nghỉ vòng này <span class="tag">${r.resting.length}</span></div>
       <div class="rest-wrap">${r.resting.map((id, i) => chip(id, { rest: i })).join('')}</div></div>`;
   return `
-    <div class="round-h"><div class="t"><h2>${q ? 'Đang đánh' : `Vòng ${r.no}`}</h2><span>${selSlot ? '<i class="i i-info"></i> Chọn người thứ 2 để đổi chỗ' : `${r.courts.length} sân · ${S.settings.format === 'singles' ? 'đánh đơn · ' : ''}${q ? `${r.resting.length} người chờ${r.resting.length ? ', kế tiếp: ' + r.resting.slice(0, perCourt()).map(id => esc(P(id).name)).join(', ') : ''}` : r.resting.length ? `nghỉ: ${r.resting.map(id => esc(P(id).name)).join(', ')}` : 'không ai nghỉ'}`}</span></div>
+    <div class="round-h"><div class="t"><h2>${q ? 'Đang đánh' : `Vòng ${r.no}`}</h2><span>${selSlot && selSlot.p == null ? '<i class="i i-info"></i> Chọn người thứ 2 để đổi chỗ' : `${r.courts.length} sân · ${S.settings.format === 'singles' ? 'đánh đơn · ' : ''}${q ? `${r.resting.length} người chờ${r.resting.length ? ', kế tiếp: ' + r.resting.slice(0, perCourt()).map(id => esc(P(id).name)).join(', ') : ''}` : r.resting.length ? `nghỉ: ${r.resting.map(id => esc(P(id).name)).join(', ')}` : 'không ai nghỉ'}`}</span></div>
       ${canEdit() ? `<button class="icon-btn" onclick="openSettings()" aria-label="Cài đặt">${ICON.gear}</button>` : ''}
       <button class="icon-btn" onclick="openShare()" aria-label="Gửi nhóm">${ICON.share}</button></div>
     ${courts}
@@ -190,18 +190,30 @@ function upcomingHtml(r) {
       <button class="x" onclick="focusP('${focusId}')" aria-label="Bỏ chọn"><i class="i i-x"></i></button></div>`;
   }
   const shown = planAll ? plan : plan.slice(0, 1), more = plan.length - shown.length;
-  const cards = shown.map(rd => `
-    <div class="next-card">
-      <div class="nh"><b>Vòng ${rd.no}</b><span class="tag">Dự kiến</span></div>
+  if (planEdit != null && !plan.some(rd => rd.no === planEdit)) planEdit = null;
+  const ed = canEdit();
+  const card = rd => {
+    const editing = ed && planEdit === rd.no;
+    // đang chỉnh: chạm 2 người để đổi chỗ (kể cả người nghỉ); bình thường: chạm để xem lịch người đó
+    const nb = (id, ref) => editing
+      ? `<button class="nb edit ${selSlot && JSON.stringify(selSlot) === JSON.stringify({ ...ref, p: rd.no }) ? 'sel' : ''}" onclick='tapPlan(${rd.no},${JSON.stringify(ref)})'>${esc(P(id).name)}</button>`
+      : nmBtn(id);
+    return `
+    <div class="next-card ${editing ? 'editing' : ''}">
+      <div class="nh"><b>Vòng ${rd.no}</b>${rd.edited ? '<span class="tag ed-tag"><i class="i i-pencil"></i> Đã chỉnh</span>' : '<span class="tag">Dự kiến</span>'}
+        ${ed ? `<button class="plan-ed" onclick="editPlanRound(${rd.no})" aria-pressed="${editing}">${editing ? '<i class="i i-check"></i> Xong' : `${ICON.edit} Sửa`}</button>` : ''}</div>
+      ${editing ? `<div class="small plan-hint"><i class="i i-info"></i> ${selSlot && selSlot.p === rd.no ? 'Chọn người thứ 2 để đổi chỗ' : 'Chạm 2 người để đổi chỗ, kể cả người nghỉ'}</div>` : ''}
       ${rd.courts.map((c, i) => `<div class="nrow"><span class="sn">${esc(cShort(c, i))}</span>
-        <div class="pair">${c.a.map(nmBtn).join('')}</div><span class="vsm">vs</span><div class="pair r">${c.b.map(nmBtn).join('')}</div></div>`).join('')}
-      ${rd.resting.length ? `<div class="nrest"><i class="i i-coffee"></i> <div class="pair-wrap">${rd.resting.map(nmBtn).join('')}</div></div>` : ''}
-    </div>`).join('');
+        <div class="pair">${c.a.map((id, j) => nb(id, { c: i, t: 'a', i: j })).join('')}</div><span class="vsm">vs</span><div class="pair r">${c.b.map((id, j) => nb(id, { c: i, t: 'b', i: j })).join('')}</div></div>`).join('')}
+      ${rd.resting.length ? `<div class="nrest"><i class="i i-coffee"></i> <div class="pair-wrap">${rd.resting.map((id, j) => nb(id, { rest: j })).join('')}</div></div>` : ''}
+    </div>`;
+  };
+  const cards = shown.map(card).join('');
   const toggle = plan.length > 1 ? `<button class="btn ghost block plan-more" onclick="planAll=!planAll;render()" aria-expanded="${planAll}">
       ${planAll ? 'Thu gọn' : `Xem thêm ${more} vòng dự kiến`} <span class="chev ${planAll ? 'up' : ''}">${ICON.chev}</span></button>` : '';
   return `<div class="sec-title" style="margin-top:22px"><h2>${plan.length > 1 ? 'Các vòng tiếp theo' : 'Vòng tiếp theo'}</h2>${canEdit() ? `<button class="link" onclick="replan()"><i class="i i-refresh"></i> Xếp lại lịch</button>` : ''}</div>
     ${focus}${cards}${toggle}
-    ${canEdit() ? tipHtml('plan', 'Lịch dự kiến giữ nguyên khi bấm "Vòng tiếp". Lịch tự tính lại nếu có người đến/về, đổi chỗ hoặc đổi cài đặt.') : ''}`;
+    ${canEdit() ? tipHtml('plan2', 'Bấm "Sửa" để chỉnh trước một vòng. Vòng đã chỉnh được giữ khi có người đến/về hay đổi chỗ; các vòng sau tự xếp lại cho công bằng. "Xếp lại lịch" sẽ bỏ hết phần đã chỉnh.') : ''}`;
 }
 
 let statsRange = 'session';

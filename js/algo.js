@@ -179,7 +179,7 @@ function generateRound() {
   if (activePlayers().length < perCourt()) { toast(`Cần ít nhất ${perCourt()} người đang có mặt`); return; }
   if (curRound()) S.session.rounds.pop(); // xếp lại vòng hiện tại
   S.session.rounds.push(startCourts(buildRound(S.session.rounds)));
-  S.session.plan = []; // lịch dự kiến sẽ tính lại
+  // lịch dự kiến tự tính lại (ensurePlan), các vòng đã chỉnh tay được giữ
   selSlot = null; animNext = true;
   save(); render();
 }
@@ -199,13 +199,33 @@ function planValid(rd) {
   const nCourts = Math.min(S.settings.courts, Math.floor(act.size / perCourt()));
   return rd.courts.length === nCourts && ids.length === act.size && ids.every(id => act.has(id));
 }
-// Giữ nguyên các vòng dự kiến còn hợp lệ, chỉ bổ sung cho đủ số vòng
+// Vòng dự kiến đã chỉnh tay mà có người đến / về: người mới đến vào nghỉ, người đã về được thay bằng người đang nghỉ.
+// Trả về false nếu không sửa được (khi đó vòng này và các vòng sau được xếp lại).
+function repairPlanRound(rd) {
+  const act = activePlayers().map(p => p.id), on = new Set(act), T = teamSize();
+  if (rd.courts.some(c => c.a.length !== T || c.b.length !== T)) return false;
+  const rest = rd.resting.filter(id => on.has(id));
+  const placed = new Set([...rd.courts.flatMap(c => [...c.a, ...c.b]), ...rest]);
+  act.forEach(id => { if (!placed.has(id)) rest.push(id); });
+  for (const c of rd.courts) for (const t of ['a', 'b']) c[t] = c[t].map(id => on.has(id) ? id : rest.shift());
+  if (rd.courts.some(c => [...c.a, ...c.b].some(id => id == null))) return false;
+  rd.resting = rest;
+  return planValid(rd);
+}
+const lastEdited = plan => { for (let i = plan.length - 1; i >= 0; i--) if (plan[i].edited) return i; return -1; };
+// Giữ nguyên các vòng dự kiến còn hợp lệ, chỉ bổ sung cho đủ số vòng.
+// Khi có thay đổi (người đến/về, đổi chỗ, đổi cài đặt): giữ các vòng tới vòng chỉnh tay cuối cùng, xếp lại phần sau.
 function ensurePlan(force) {
   if (room && !room.admin) return; // người xem dùng lịch do quản lý tạo
   if (!curRound() || activePlayers().length < perCourt() || isQueue()) { if ((S.session.plan || []).length) { S.session.plan = []; save(); } return; }
   const sig = planSig();
   if (!force && S.session.planSig === sig && (S.session.plan || []).length === S.settings.preview) return;
-  if (force || S.session.planSig !== sig) S.session.plan = [];
+  if (force) S.session.plan = [];
+  else if (S.session.planSig !== sig) {
+    const old = S.session.plan || [], keep = [];
+    for (let i = 0; i <= lastEdited(old); i++) { if (!repairPlanRound(old[i])) break; keep.push(old[i]); }
+    S.session.plan = keep;
+  }
   const plan = S.session.plan = (S.session.plan || []).slice(0, S.settings.preview);
   while (plan.length < S.settings.preview) plan.push(buildRound(S.session.rounds.concat(plan)));
   plan.forEach((rd, i) => rd.no = S.session.rounds.length + 1 + i);

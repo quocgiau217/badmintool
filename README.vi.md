@@ -13,6 +13,7 @@ Web app chạy trên điện thoại để xếp cặp đánh đôi **cầu lôn
 - **2 cách luân phiên**: **Theo vòng** (các sân đổi người cùng lúc, có lịch dự kiến 2–8 vòng) hoặc **Xếp hàng** (sân nào xong thì 4 người đầu hàng vào ngay, người vừa đánh xuống cuối hàng).
 - **Sân linh hoạt**: 1–10 sân, đặt tên theo nhà thi đấu, mở thêm / bỏ sân ngay giữa vòng; **đồng hồ** đếm thời gian từng sân.
 - **Đổi chỗ thủ công**, **ghi tỉ số**, sửa kết quả cả các vòng đã xong.
+- **Chỉnh trước các vòng dự kiến**: bấm *Sửa* ở vòng sắp tới, chạm 2 người để đổi chỗ (kể cả người nghỉ). Vòng đã chỉnh được giữ khi có người đến/về; các vòng sau tự xếp lại cho công bằng.
 - **Giải đấu nhỏ** (bật trong Cài đặt → Nâng cao): vòng tròn (bảng xếp hạng) hoặc loại trực tiếp (nhánh đấu, hạt giống, miễn đấu, **tranh hạng 3**, bục trao giải); tự chia đội cân trình; **lịch theo giờ và sân** (giờ bắt đầu, phút/trận, số sân — không đội nào đánh 2 trận cùng lúc).
 - **Hoàn tác**: bấm nhầm *Xong vòng*, *Xong sân*, *Xếp lại*, *Bắt đầu buổi mới*… có 10 giây để bấm **Hoàn tác**.
 - **Gửi nhóm**: dạng **ảnh** (vòng hiện tại + lịch dự kiến, hoặc sân & hàng chờ) hoặc dạng chữ cho Zalo, Messenger.

@@ -3,7 +3,7 @@
 
 // Chặn mọi thao tác sửa khi đang ở chế độ chỉ xem
 ['addPlayers', 'quickAdd', 'togglePlayer', 'setLevel', 'removePlayer', 'editPlayer', 'renamePlayer', 'generateRound', 'finishRound',
- 'newSession', 'setWinner', 'tapSlot', 'editMatch', 'replan', 'openSettings', 'setCourts', 'setMode', 'setPreview', 'setTourOn', 'setAllActive',
+ 'newSession', 'setWinner', 'tapSlot', 'editMatch', 'replan', 'editPlanRound', 'tapPlan', 'openSettings', 'setCourts', 'setMode', 'setPreview', 'setTourOn', 'setAllActive',
  'setCourtName', 'openCourt', 'removeCourt', 'addCourt',
  'finishCourt', 'setFlow', 'setFormat', 'approveReq', 'rejectReq', 'openTourCreate', 'openRename', 'openChangePw', 'openChangeCode', 'openHelpers', 'tourShuffle', 'tourSwap', 'startTour', 'endTour', 'editTourMatch', 'openTourPlan', 'tourSet', 'tourSetStart'].forEach(n => {
   const f = window[n]; if (typeof f !== 'function') return;
@@ -16,7 +16,7 @@
 
 // Cho phép hoàn tác các thao tác khó quay lại (bọc sau lớp chặn quyền: người xem bị chặn thì không có gì để hoàn tác)
 [['finishRound', 'Xong vòng'], ['finishCourt', 'Xong sân'], ['generateRound', 'Xếp lại'], ['removeCourt', 'Bỏ sân'], ['addCourt', 'Mở thêm sân'],
- ['setFormat', 'Đổi hình thức'], ['startTour', 'Tạo giải']].forEach(([n, label]) => {
+ ['setFormat', 'Đổi hình thức'], ['replan', 'Xếp lại lịch'], ['startTour', 'Tạo giải']].forEach(([n, label]) => {
   const f = window[n]; if (typeof f !== 'function') return;
   window[n] = function () { return undoable(label, f, [...arguments]); };
 });
